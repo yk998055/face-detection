@@ -1,0 +1,38 @@
+:root {
+  --bg-base: #080c10;
+  --bg-panel: #0d1117;
+  --bg-card: #111820;
+  --border: #1e2d3d;
+  --border-bright: #00ff5a;
+  --accent: #00ff5a;
+  --accent-dim: #00cc48;
+  --accent-glow: rgba(0, 255, 90, 0.15);
+  --red: #ff3b3b;
+  --yellow: #ffd700;
+  --text-primary: #e0f0ff;
+  --text-secondary: #5a7a8a;
+  --text-mono: #00ff5a;
+  --font-display: 'Rajdhani', sans-serif;
+  --font-mono: 'Share Tech Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body, #root {
+  height: 100%;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-display);
+}
+
+body {
+  background-image:
+    linear-gradient(rgba(0,255,90,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,90,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-base); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent-dim); }

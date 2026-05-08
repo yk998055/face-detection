@@ -1,0 +1,55 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: facedb
+      POSTGRES_USER: faceuser
+      POSTGRES_PASSWORD: facepass
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U faceuser -d facedb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "5432:5432"   # expose for local inspection; remove in production
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+asyncpg://faceuser:facepass@db:5432/facedb
+      DATABASE_URL_SYNC: postgresql://faceuser:facepass@db:5432/facedb
+      DEBUG: "false"
+      ALLOWED_ORIGINS: '["http://localhost", "http://localhost:3000", "http://frontend"]'
+      FACE_DETECTION_MODEL: hog
+      JPEG_QUALITY: "80"
+      FRAME_RATE: "15"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    ports:
+      - "8000:8000"   # expose for direct API access during development
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "80:80"
+
+volumes:
+  pg_data:
